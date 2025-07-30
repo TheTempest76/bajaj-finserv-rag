@@ -1,0 +1,6 @@
+.venv/
+index/
+__pycache/
+.env
+1.pdf
+output.txt
