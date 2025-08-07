@@ -13,7 +13,7 @@ vectors = e.embed_chunks(chunks)
 index = e.build_faiss_index(vectors)
 e.save_faiss_index(index)
 
-query = "What does the contract say about arbitration?"
+query = "does the contract mention death?"
 results = e.search_faiss(query, chunks, index)
 print("embedding and searching done!")
 
