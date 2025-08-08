@@ -1,31 +1,28 @@
-FROM python:3.9-slim
+# If you can, move to 3.10/3.11 for better wheels and fewer headaches
+FROM python:3.10-slim
 
-# Set working directory
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+# System deps: only add what you actually need
+# PyMuPDF wheels usually don't require system build tools.
+# Uncomment only if you hit a missing shared lib at runtime.
+# RUN apt-get update && apt-get install -y --no-install-recommends \
+#     libgl1 \
+#     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
+# Install Python deps first for better layer caching
 COPY requirements.txt .
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Copy application code
+# Add the app
 COPY . .
 
-# Create directory for FAISS index
-RUN mkdir -p index
+# Render will hit whatever you listen on; expose is just docs
+EXPOSE 8000
 
-# Expose port
-EXPOSE 8004
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8004/ || exit 1
-
-# Run the application
-CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8004"] 
+# IMPORTANT: bind to $PORT for Render, fallback to 8000 locally
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
