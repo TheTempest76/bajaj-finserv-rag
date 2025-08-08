@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  rag-api:
+    build: .
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./index:/app/index
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

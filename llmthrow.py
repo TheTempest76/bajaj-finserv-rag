@@ -1,6 +1,6 @@
 
-from google import genai
-client = genai.Client(api_key="AIzaSyBJM8gjjjyogC1f12s91yLFjyWeT2PGLAI")
+import google.generativeai as genai
+genai.configure(api_key="AIzaSyBJM8gjjjyogC1f12s91yLFjyWeT2PGLAI")
 def answer_query_with_context(query: str, chunks: list[str], format_json: bool = True) -> str:
     context = "\n\n".join(chunks)
 
@@ -18,7 +18,8 @@ Now answer the following question based only on the above context:
 {"Respond strictly in JSON format as 'answer', 'source_clause_excerpt'" if format_json else "Respond naturally."}
 """
 
-    response = client.models.generate_content(model='gemini-2.0-flash-001',contents=prompt)
+    model = genai.GenerativeModel('gemini-2.0-flash-001')
+    response = model.generate_content(prompt)
     return response.text
 
 

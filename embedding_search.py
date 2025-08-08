@@ -1,5 +1,4 @@
 from sentence_transformers import SentenceTransformer
-from llmthrow import answer_query_with_context
 import faiss
 import numpy as np
 import os
